@@ -30,3 +30,46 @@ const fibonacci = function fib(n) {
 
 // Official docs refer to usage of "function expressions", they are useful when working with higher order functions and closures.
 // When we pass one function to another it comes in handy using function expression instead of standard declaration.
+
+// There is also "call() or apply()" methods that can be used on the "Function" object. Typically for dynamic objects.
+const user = {
+  name: "D",
+  age: 10,
+};
+
+function greetUser(message) {
+  // Did we get this?
+  console.log(this);
+  //   console.log(Object.hasOwn(this, "name"));
+  //   console.log(Object.hasOwn(this, "age"));
+  //
+  //   console.log("What attrs we got from 'this'?");
+
+  return `Message provided: ${message}, and the one who sent them is: ${this.name}, with age: ${this.age}`;
+}
+
+// console.log(greetUser.call(user, "Hello World!"));
+
+wrongUser = {
+  notName: "D",
+  notAge: 10,
+};
+
+greetUser.call(wrongUser, "Try changing the things."); // We need to get the issue.
+// We got it right, that caused the issue.
+// Now let's try bind()
+
+const brandNewGreetUser = greetUser.bind(user);
+
+console.log(brandNewGreetUser("Hey, how is it going?"));
+
+// And now, if we try to actually pass another for the 'this' it should reject.
+console.log(
+  brandNewGreetUser.call(wrongUser, "Attempting to pass the wrong user."),
+);
+// And yes, so bind just freezes the this, so call can no longer refer to any other this at all.
+// This actually gives the stability. Cause as we could see, our function relied on the this object having
+// two properties like name and age, and we need to somehow pass the exact object that has those properties.
+// Another object not having any of those properties is gonna cause the issues with the function.
+
+greetUser.apply; // apply is the same as call with the sole exception of how it passes the args, not comma separated args, but as an array of args.
