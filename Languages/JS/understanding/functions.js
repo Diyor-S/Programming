@@ -1,0 +1,146 @@
+// Functions.js
+
+// Function definition/declaration/statement - the typical way to define functions
+// Keyword "function" + an identifier + (<args>) + curly braces block-scope -> function scope "{}"
+function getName() {
+  return "D";
+}
+
+console.log(getName());
+
+// Function expressions - are another way to define the functions, and these kind of functions can be "anonymous" functions without a name.
+// Here, we are assigning a "function expression" to the variable named "score".
+// As we can see here, the function keywrod is used without giving the identifier - a name to the function, tho it is technically possible.
+const score = function (number) {
+  return `This is the score: ${number}`;
+};
+
+// By default we are allowed to skip giving a name to the function expression.
+// However, if we need some recursive calls, then we still need to give a name to the function expression so it can refer to itself.
+// Here we can see for fibonacci, we are giving a "function expression" a name "fib" so we can call it recursively.
+const fibonacci = function fib(n) {
+  if (n < 0) return Error("Negative numbers are not allowed.");
+
+  if (n === 0 || n === 1) {
+    return n;
+  }
+
+  return fib(n - 1) + fib(n - 2);
+};
+
+// Official docs refer to usage of "function expressions", they are useful when working with higher order functions and closures.
+// When we pass one function to another it comes in handy using function expression instead of standard declaration.
+
+// There is also "call() or apply()" methods that can be used on the "Function" object. Typically for dynamic objects.
+const user = {
+  name: "D",
+  age: 10,
+};
+
+function greetUser(message) {
+  // Did we get this?
+  console.log(this);
+  //   console.log(Object.hasOwn(this, "name"));
+  //   console.log(Object.hasOwn(this, "age"));
+  //
+  //   console.log("What attrs we got from 'this'?");
+
+  return `Message provided: ${message}, and the one who sent them is: ${this.name}, with age: ${this.age}`;
+}
+
+// console.log(greetUser.call(user, "Hello World!"));
+
+wrongUser = {
+  notName: "D",
+  notAge: 10,
+};
+
+greetUser.call(wrongUser, "Try changing the things."); // We need to get the issue.
+// We got it right, that caused the issue.
+// Now let's try bind()
+
+const brandNewGreetUser = greetUser.bind(user);
+
+console.log(brandNewGreetUser("Hey, how is it going?"));
+
+// And now, if we try to actually pass another for the 'this' it should reject.
+console.log(
+  brandNewGreetUser.call(wrongUser, "Attempting to pass the wrong user."),
+);
+// And yes, so bind just freezes the this, so call can no longer refer to any other this at all.
+// This actually gives the stability. Cause as we could see, our function relied on the this object having
+// two properties like name and age, and we need to somehow pass the exact object that has those properties.
+// Another object not having any of those properties is gonna cause the issues with the function.
+
+greetUser.apply; // apply is the same as call with the sole exception of how it passes the args, not comma separated args, but as an array of args.
+
+// We need to note that `hoisting` concept works with function declaration/statement/definition. With functions expressions it does NOT work.
+
+// There is also the concept of `Immediately Invoked Function Expressions`.
+// Basically we just wrap the function declaration/statement/definition without a name into () and call it immediately.
+
+(function () {
+  console.log(
+    "Hello from Function Expression that is invoked immediately after declaration.",
+  );
+})();
+
+// Let's try to give it a name:
+(function iife() {
+  console.log("Gave a name to function expression the IIFE one.");
+})();
+
+// Basically IIFE support giving a name as well, so no issues on this part.
+// I discovered the very basic thing that I wasn't really paying attention to, the expressions that are expected to be evaluated.
+// The assignment operator not only in JS, but in Python and many other languages, expects the `expression` not a statement.
+// Which is exactly why we have the section with `function expressions` which are if we look closely, seem to be almost the same
+// As function declaration/definition/statement. So JS treats that as an expression and evaluates that to comply with the rules of the
+// assignment operator expecting the expression, not a statement.
+const value = (function bar() {
+  console.log(
+    "The bar executes immediately and saves the result under `value` variable.",
+  );
+})();
+
+console.log(value); // My bad, we are actually not returning anything from a function expression to save under variable `value`.
+// It returned `undefined`.
+
+// Functions and Scopes.
+// Functions define their own scope after {} which is the body of the function.
+// The variables defined are allocated on stack, except for the objects allocated on heap explicitly with corresponding language syntax.
+// The scope as follows:
+// Within the global scope we can access anything on the global scope.
+// A function defined on global scope can access everything within the global scope.
+// A function defined within another function can access variables and functions, classes in global scope and the ones defined within the
+// parent function.
+// The conclusion is that, the scope goes from higher to lower levels, lower aka inner scopes can view everything in their outer aka higher scopes.
+// While the higher scopes can not access the variables or definitions within the inner, meaning lower scopes.
+
+let userName = "S"; // Defined in the global scope
+
+// Function defined in the global scope, it can access the `userName` from the global scope.
+function globalFunc() {
+  console.log(
+    `Just a basic global func accessing global scope var: ${userName}`,
+  );
+}
+
+// Another function defined within the global scope, at the same time considered to be the parent function to inner one.
+function globalParentFunc() {
+  const parentFuncVar = "PPP";
+
+  // Inner function, that can access the variables from the global scope and from the Parent function.
+  function innerFunc() {
+    console.log(
+      `Inner function accesses the 'userName' from the global scope: ${userName}`,
+    );
+    console.log(
+      `Inner function accesses the 'parentFuncVar' from parent function scope: ${parentFuncVar} `,
+    );
+  }
+
+  innerFunc();
+}
+
+globalFunc();
+globalParentFunc();
