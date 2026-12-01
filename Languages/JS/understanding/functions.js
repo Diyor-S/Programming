@@ -144,3 +144,35 @@ function globalParentFunc() {
 
 globalFunc();
 globalParentFunc();
+
+// So today, we are talking about the Closures.
+// There is a decent amount of text in the mdn documentation about them.
+
+// So the thing the JS devs call a `closure` is most commonly a `function body`. Probably because we access the variables from
+// outer or enclosing scopes within the function body that they refer to it as a closure.
+//
+// Basically what they say is: a closure is any source of code that refers to some variables, and that closure "remembers" those variables.
+// What do they mean by that? Well, the functions relieve the memory after they are done executing, but if we refer to some variable from
+// for example enclosing scope (the parent function) from an inner function, the only way to access the inner function is often by calling
+// the parent function. So calling a parent function means after its done executing and if that returns a function, then that function actually
+// refers to the variable that `no longer exists` because parent scope is done executing. Therefore we need some way to actually store that reference
+// somewhere so if the inner function is returned from the parent function and called later on, that parent function's variable that inner function
+// referred is still there, meaning we are storing a reference to that variable. Depending on the programming language the implementation may vary.
+// But the core concept that we need to store some useful references to variables from outer scopes, while avoiding violation of basic function rule like
+// relieving all the variables within the function's local scope remains untouched.
+
+// Create a `const` = non-rebinding variable and assign function expression to it
+const domesticAnimal = function (petName) {
+  // another const one with function expression assigned
+  const getPetName = function () {
+    // Return the name from enclosing scope, which means the closure variable.
+    return petName;
+  };
+
+  // returning the reference to the inner function that we can call later on.
+  return getPetName;
+};
+
+// Calling the parent (enclosing/outer function which returns the refernce to the inner getPetName function)
+const myAnimal = domesticAnimal("Dragon Dog");
+console.log(`This is my pet's name: ${myAnimal()}`); // Calling the getPetName function.
