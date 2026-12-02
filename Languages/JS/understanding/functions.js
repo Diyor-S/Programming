@@ -176,3 +176,45 @@ const domesticAnimal = function (petName) {
 // Calling the parent (enclosing/outer function which returns the refernce to the inner getPetName function)
 const myAnimal = domesticAnimal("Dragon Dog");
 console.log(`This is my pet's name: ${myAnimal()}`); // Calling the getPetName function.
+
+// Another day of look at the functions, and there is a concept of `scope chaining`
+// The pattern where there are multiple functions like parent, inner and inner-most functions,
+// the inner-most function has access to all of those outer functions because they form the scope chaining.
+// They form closures if the inner-most functions references any of the outer functions. To pass that closure variable
+// down the scope chain.
+
+function parent() {
+  const var1 = "parent var1";
+  const var2 = "parent var2";
+
+  function inner() {
+    const petName = "fery";
+
+    function innerMost() {
+      console.log(`Innermost refers to var2: ${var2}`);
+      console.log(`Also refers to the inner function's pet var: ${petName}`);
+    }
+
+    console.log(`Inner function that refers to var1: ${var1}`);
+
+    return innerMost;
+  }
+  return inner;
+}
+
+// Calling the parent should return the inner function that stores the closure var of the parent function 'var1'.
+// And then returns the reference to the inner function.
+const innerFunction = parent();
+
+// And then if we call the innerFunction, it would return the innerMost function that again forms a closure to store the petName var, as well
+// as the innerMost function recevies the 'var2' variable of the outermost `parent` function as a result of scope chaining. In other words,
+// the innerMost receives the reference and stores the closure, because the inner function stores the variable and passes the reference to it
+// to the innerMost function.
+const innerMostFunction = innerFunction();
+
+// And if we call the innerMost funtion we have no issues, because even though the variables of parent and inner functions were released from the call stack,
+// the innerMost function retrieves the references from the closure vars that are stored within itself under the hood.
+innerMostFunction();
+
+// There are name conflicts and they are resolved in a way that inner-most scope in the chain takes the highest precedence, while the outermost one takes the lowest.
+// There is also concept called `lexical environment` or `lexical scope` which we would need to cover.
