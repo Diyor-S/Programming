@@ -218,3 +218,60 @@ innerMostFunction();
 
 // There are name conflicts and they are resolved in a way that inner-most scope in the chain takes the highest precedence, while the outermost one takes the lowest.
 // There is also concept called `lexical environment` or `lexical scope` which we would need to cover.
+
+// Alright, yet another day of function exploration, now we are going to talk about the default parameters and the rest parameters in Javascript.
+// Well, in Python, we had the positional and named (keyword) arguments. But here, in Javascript, we have default parameters, and
+// so called "rest" parameters. We would need to understand this, especially needed for React.
+
+// Basically the default parameters of the function look like this:
+function func1(a, b = 1) {
+  return a + b;
+}
+// Above, the b has the default value of 1.
+// In fact, all parameters of the functions have "default value" which is undefined.
+
+function func2(a, b) {
+  a =
+    typeof a === "undefined"
+      ? "Variable a is undefined, therefore, assigning string text.\n"
+      : a;
+  b =
+    typeof b === "undefined"
+      ? "This is b's default value when the b is undefined."
+      : b;
+  return a + b;
+}
+
+// We are calling the func2 without passing any args, but there should not cause any issues here.
+const result = func2(); // This call to the function would have raised a TypeError as it lacks two args.
+console.log(result);
+
+// The issue with the javascript comes when we try to use the parameters within the function to perform
+// some operations with them. And if they are undefined calling the + on undefined type of course is gonna produce an error.
+// Because undefined does not support the + operation at all.
+
+// We have seen that before using the variable in JS, we could check and assign proper default value, if the parameter is undefined.
+// Unlike Python that requires args for the positional params.
+
+// Now let's talk about the "rest" parameters. So the meaning already suggests that rest means all of the others.
+// And if we see the example for it:
+
+function func3(typicalVariable, anotherTypicalVariable, ...rest) {
+  console.log(
+    `These are our typical variable 1: ${typicalVariable} and typical variable 2: ${anotherTypicalVariable}`,
+  );
+
+  // Do something here...
+
+  console.log(`And these are the "rest" variables which is an array: ${rest}`);
+}
+
+func3(); // oops, we got here two undefined typical vars, and ... NOTHING.
+
+func3("Hello", "World", "First", "Second", 3, 4, "Fifth", 6.0, 7.5, 9, "ten");
+// The program output as we can see:
+// These are our typical variable 1: Hello and typical variable 2: World
+// And these are the "rest" variables which is an array: First,Second,3,4,Fifth,6,7.5,9,ten
+
+// Quick conclusion about the "...rest" parameters, it is basically like Python's *args - the tuple of positional arguments.
+//  The ...rest, should come in the end of parameter list!
